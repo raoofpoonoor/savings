@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>സേവിങ് ചലഞ്ച്</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f97316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Savings">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#16213e;--mut:#6b7494;--g:#16a34a;--o:#f97316;--r:#dc2626;--line:#e3e7f2}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#1a1f36;--ink:#eef1ff;--mut:#9aa3c7;--line:#2a3150}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,'Noto Sans Malayalam',sans-serif;padding:14px;max-width:760px;margin:auto}
+h1{font-size:22px;margin:6px 0 12px}h2{font-size:16px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:19px}.stats span{font-size:12px;color:var(--mut)}
+.pb{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--g));transition:width .4s}
+.back{color:var(--mut);font-size:14px;text-decoration:none;cursor:pointer}
+a.c{display:block;text-decoration:none;color:#fff;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #0003;cursor:pointer}
+.i{background:linear-gradient(135deg,#f97316,#fbbf24)}.s2{background:linear-gradient(135deg,#0f766e,#22c55e)}
+a.c .t{font-size:13px;opacity:.9}a.c .m{font-size:26px;font-weight:800;margin:4px 0}a.c .ds{font-size:15px;line-height:1.6}
+a.c .p{margin-top:10px;background:#0003;border-radius:99px;padding:6px 14px;font-size:14px;display:inline-block;margin-right:6px}
+.p.w{background:#7f1d1dcc}
+#grid,#miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.d{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 0;font:inherit;font-size:14px;cursor:pointer;text-align:center}
+.d small{display:block;font-size:10px;color:var(--mut)}
+.d.on{background:var(--g);border-color:var(--g);color:#fff}.d.on small{color:#e6ffee}
+.d.miss{border-color:var(--r);color:var(--r)}.d.today{border:2px solid var(--o)}
+#miss .d{background:#dc262615;border-color:var(--r);color:var(--ink);padding:8px 2px}
+#miss .d b{color:var(--r)}
+.today-c{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{padding:10px 16px;border:0;border-radius:10px;background:var(--o);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+svg{width:100%;height:auto;display:block}#st{font-size:12px;color:var(--mut);margin-top:6px}
+</style></head><body><div id="app"></div>
+<script>
+const M={
+ d:{k:'paid',sk:'startD',N:365,c:'₹',loc:'en-IN',p:'ദിവസം',ps:'ദിവസങ്ങൾ',step:1,q:'',title:'💰 INR · 365 ദിവസ സേവിങ്'},
+ w:{k:'paidW',sk:'startW',N:52,c:'SAR ',loc:'en-US',p:'ആഴ്ച',ps:'ആഴ്ചകൾ',step:7,q:'t=w&',title:'💰 SAR · 52 ആഴ്ച സേവിങ്'}};
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const nowStr=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+const S={};
+for(const m in M){let p=[];try{p=JSON.parse(ls.get(M[m].k)||'[]')}catch(e){}
+ if(p.length!==M[m].N)p=Array(M[m].N).fill(0);
+ let s=ls.get(M[m].sk);if(!s){s=nowStr();ls.set(M[m].sk,s)}S[m]={paid:p,start:s}}
+let url=ls.get('url')||'',cur=null;
+const tri=n=>n*(n+1)/2,fmt=(m,n)=>M[m].c+n.toLocaleString(M[m].loc);
+function idx(m){const [y,mo,d]=S[m].start.split('-').map(Number),n=new Date();
+ return Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(y,mo-1,d))/864e5/M[m].step)+1}
+function dt(m,i){const [y,mo,d]=S[m].start.split('-').map(Number);
+ return new Date(Date.UTC(y,mo-1,d)+i*M[m].step*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
+function missed(m){const t=idx(m),a=[];S[m].paid.forEach((p,i)=>{if(!p&&i+1<t)a.push(i)});return a}
+function save(m){ls.set(M[m].k,JSON.stringify(S[m].paid))}
+function msg(t){const e=$('st');if(e)e.textContent=t}
+async function call(m,q){const r=await fetch(url+'?'+M[m].q+q);return r.json()}
+async function pull(m){if(!url)return;try{msg('Syncing…');S[m].paid=(await call(m,'')).paid;save(m);draw();msg('Sheet-മായി ലിങ്ക് ആയി ✔')}catch(e){msg('Sync പരാജയപ്പെട്ടു: URL / deployment പരിശോധിക്കുക')}}
+async function toggle(m,i){const p=S[m].paid;p[i]=p[i]?0:1;save(m);draw();
+ if(url){try{await call(m,`day=${i+1}&paid=${p[i]}`);msg('Sheet അപ്ഡേറ്റ് ആയി ✔')}catch(e){msg('Sheet-ലേക്ക് അയക്കാൻ കഴിഞ്ഞില്ല (ഫോണിൽ സേവ് ആയി)')}}}
+function suggest(m,cash){const p=S[m].paid,t=idx(m),N=M[m].N,fut=[];
+ for(let i=Math.max(t-1,0);i<N;i++)if(!p[i])fut.push(i);
+ let left=cash;const pick=[];for(const i of missed(m).sort((a,b)=>b-a).concat(fut))if(i+1<=left){pick.push(i);left-=i+1}
+ return{pick,left}}
+async function applyPick(m,pick){pick.forEach(i=>S[m].paid[i]=1);save(m);draw();
+ if(url){try{for(const i of pick)await call(m,`day=${i+1}&paid=1`);msg('Sheet അപ്ഡേറ്റ് ആയി ✔')}catch(e){msg('Sheet-ലേക്ക് അയക്കാൻ കഴിഞ്ഞില്ല (ഫോണിൽ സേവ് ആയി)')}}}
+function chart(m){const {N}=M[m],T=tri(N),p=S[m].paid,X=d=>40+d/N*340,Y=v=>190-v/T*170;
+ let s=0,ac='M'+X(0)+' '+Y(0),tg='';p.forEach((v,i)=>{if(v)s+=i+1;ac+='L'+X(i+1)+' '+Y(s)});
+ const st=N>100?5:1;for(let d=0;d<=N;d+=st)tg+=(d?'L':'M')+X(d)+' '+Y(tri(d));
+ let g='';[0,.25,.5,.75,1].forEach(f=>g+=`<line x1="40" x2="380" y1="${Y(T*f)}" y2="${Y(T*f)}" stroke="#8884" stroke-width=".6"/><text x="36" y="${Y(T*f)+3}" font-size="8" text-anchor="end" fill="#8a93b5">${N>100?Math.round(T*f/1000)+'k':Math.round(T*f)}</text>`);
+ [0,.25,.5,.75,1].forEach(f=>g+=`<text x="${X(N*f)}" y="206" font-size="8" text-anchor="middle" fill="#8a93b5">${Math.round(N*f)}</text>`);
+ const t=idx(m);if(t>=1&&t<=N)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="20" y2="190" stroke="#dc2626" stroke-width="1" stroke-dasharray="2 2"/><text x="${X(t)}" y="17" font-size="8" text-anchor="middle" fill="#dc2626">ഇന്ന്</text>`;
+ return `<svg viewBox="0 0 400 220">${g}<path d="${tg}" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><path d="${ac}" fill="none" stroke="#16a34a" stroke-width="2.5"/><text x="46" y="10" font-size="9" fill="#f97316">- - ലക്ഷ്യം (${fmt(m,T)})</text><text x="200" y="10" font-size="9" fill="#16a34a">— നിങ്ങളുടെ സേവിങ്</text></svg>`}
+function home(){let h='<h1>💰 സേവിങ് ചലഞ്ച്</h1><p style="color:var(--mut);margin-bottom:20px">ഒരു രീതി തിരഞ്ഞെടുക്കൂ</p>';
+ [['d','i','🇮🇳 INR','Daily Savings','ദിവസം 1 → 365 · ₹1 മുതൽ ₹365 വരെ'],['w','s2','🇸🇦 SAR','Weekly Savings','ആഴ്ച 1 → 52 · SAR 1 മുതൽ SAR 52 വരെ']].forEach(([m,c,a,b,d])=>{
+  const sv=S[m].paid.reduce((x,p,i)=>x+(p?i+1:0),0),ms=missed(m),ma=ms.reduce((x,i)=>x+i+1,0);
+  h+=`<a class="c ${c}" data-m="${m}"><div class="t">${a}</div><div class="m">${b}</div><div class="ds">${d}<br>ആകെ ${fmt(m,tri(M[m].N))}</div><div style="margin-top:10px"><span class="p">${fmt(m,sv)} സേവ് ചെയ്തു</span>${ms.length?`<span class="p w">⚠ ${ms.length} മിസ്സ്</span>`:''}</div></a>`});
+ return h}
+function view(m){const c=M[m],p=S[m].paid,T=tri(c.N);let s=0,n=0;p.forEach((v,i)=>{if(v){s+=i+1;n++}});
+ const t=idx(m),ms=missed(m),ma=ms.reduce((x,i)=>x+i+1,0),ti=t-1;
+ let h=`<a class="back" id="bk">← മെനു</a><h1>${c.title}</h1>
+ <div class="card"><div class="stats"><div><b>${fmt(m,s)}</b><span>സേവ് ചെയ്തത്</span></div><div><b>${fmt(m,T-s)}</b><span>ബാക്കി</span></div><div><b>${n}/${c.N}</b><span>${c.ps}</span></div></div><div class="pb"><i style="width:${s/T*100}%"></i></div></div>`;
+ if(t<1)h+=`<div class="card">ചലഞ്ച് ${dt(m,0)}-ന് തുടങ്ങും</div>`;
+ else if(t<=c.N)h+=`<div class="card today-c"><div><div style="font-size:12px;color:var(--mut)">ഇന്ന് · ${dt(m,ti)}</div><div style="font-size:18px">${c.p} ${t} → <b>${fmt(m,t)}</b></div></div>${p[ti]?'<span style="color:var(--g);font-weight:700">✔ സേവ് ആയി</span>':`<button class="btn" data-i="${ti}">സേവ് ചെയ്തു ✓</button>`}</div>`;
+ else h+=`<div class="card">ചലഞ്ച് കാലാവധി കഴിഞ്ഞു</div>`;
+ h+=`<div class="card"><h2 style="margin:0;color:${ms.length?'var(--r)':'var(--g)'}">${ms.length?`⚠ മിസ്സായ ${c.ps}: ${ms.length}`:'✔ മിസ്സായ '+c.ps+' ഇല്ല'}</h2></div>`;
+ h+=`<div class="card"><h2>💵 കയ്യിലുള്ള ക്യാഷ്</h2><input type="number" id="cash" inputmode="numeric" placeholder="തുക നൽകൂ — ഏതൊക്കെ സേവ് ചെയ്യാമെന്ന് കാണിക്കാം"><div id="sg" style="margin-top:8px"></div></div><div class="card">${chart(m)}</div><div class="card"><div id="grid">${p.map((v,i)=>`<button class="d ${v?'on':i+1<t?'miss':''} ${i+1===t&&!v?'today':''}" data-i="${i}">${v?'✓':i+1}<small>${c.c==='₹'?'₹':'SAR '}${i+1}</small></button>`).join('')}</div><div style="font-size:12px;color:var(--mut);margin-top:8px">ഏത് ദിവസവും ഏത് ക്രമത്തിലും ടാപ്പ് ചെയ്ത് അടയാളപ്പെടുത്താം. വീണ്ടും ടാപ്പ് ചെയ്താൽ ഒഴിവാകും.</div></div>
+ <div class="card"><label>ചലഞ്ച് തുടങ്ങിയ തീയതി</label><input type="date" id="sd" value="${S[m].start}">
+ <label>Google Sheet ലിങ്ക് (Apps Script Web App URL)</label><input id="url" value="${url}" placeholder="https://script.google.com/macros/s/.../exec"><button class="btn" id="save" style="margin-top:8px">Save &amp; Sync</button><div id="st"></div></div>`;
+ return h}
+function draw(){const a=$('app');a.innerHTML=cur?view(cur):home();
+ if(!cur){a.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>go(e.dataset.m));return}
+ $('bk').onclick=()=>go('');a.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>toggle(cur,+e.dataset.i));
+ $('cash').oninput=e=>{const v=+e.target.value,r=v>0?suggest(cur,v):null;$('sg').innerHTML=r&&r.pick.length?`<div style="font-size:14px">സേവ് ചെയ്യാവുന്നവ: <b>${r.pick.map(i=>i+1).sort((a,b)=>a-b).join(', ')}</b><br>ആകെ ${fmt(cur,v-r.left)} · ബാക്കി ക്യാഷ് ${fmt(cur,r.left)}</div><button class="btn" id="ap" style="margin-top:8px">ഇവ സേവ് ചെയ്തു ✓</button>`:(v>0?'ഈ തുകയ്ക്ക് ചേരുന്നവ ഇല്ല':'');if($('ap'))$('ap').onclick=()=>applyPick(cur,r.pick)};
+ $('sd').onchange=e=>{if(e.target.value){S[cur].start=e.target.value;ls.set(M[cur].sk,e.target.value);draw()}};
+ $('save').onclick=()=>{url=$('url').value.trim();ls.set('url',url);pull(cur)}}
+function go(m){cur=m||null;location.hash=m;draw();window.scrollTo(0,0);if(m)pull(m)}
+cur=(location.hash.slice(1)in M)?location.hash.slice(1):null;draw();if(cur)pull(cur);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
